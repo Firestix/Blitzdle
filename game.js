@@ -783,7 +783,7 @@ async function shareClipboard(gameState) {
     let time = MultiWordGame.formatTime(gameState.replay.timeOfLastKeyPress());
     let hard = gameState.isHard ? "🔶" : gameState.isEasy ? "🟢" : "🟦";
     let platform = isMobile() ? "📱" : "💻";
-    let daily = `${hard}${platform}${gameState.isDaily ? "📆:" + startDate.getFullYear() + "-" + (startDate.getMonth()+1) + "-" + startDate.getDate() : gameState.isCustom ? "🔧" : "🎲"}`;
+    let daily = `${platform}${hard}${gameState.isDaily ? "📆:" + startDate.getFullYear() + "-" + (startDate.getMonth()+1) + "-" + startDate.getDate() : gameState.isCustom ? "🔧" : "🎲"}`;
     let seedDetails;
     if (gameState.isCustom) {
         seedDetails = await encodeCustomGameString(gameState.isHard, gameState.numWords, gameState.wordLength, gameState.replay.wordRng);
@@ -792,8 +792,7 @@ async function shareClipboard(gameState) {
     let newClip = `Blitzdle ${daily}
 ⏱️:${time}
 ❓:${gameState.guesses.length}
-🎯:${gameState.accuracy.toFixed(1)}%${seeds}
-${appSettings.settings.shareLink ? window.location + (seedDetails ? "?cg=" + seedDetails : "") : ""}`;
+🎯:${gameState.accuracy.toFixed(1)}%${seeds}${appSettings.settings.shareLink ? "\n" + window.location + (seedDetails ? "?cg=" + seedDetails : "") : ""}`;
     copyTextToClipboard(newClip,()=>{
         alert("Results copied to clipboard.");
     });
