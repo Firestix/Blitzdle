@@ -33,8 +33,27 @@ let dialog;
 /** @type {GameWordLists} */
 let wordLists;
 let mainDiv = document.getElementById("game");
+let displayChangelog = false;
 
 async function init() {
+    const lastVersionSeen = window.localStorage.getItem("lastVersionSeen");
+    if (lastVersionSeen && lastVersionSeen != queryVars["v"]) {
+        const cacheObjects = await caches.keys();
+        if (cacheObjects.includes(lastVersionSeen)) {
+            console.log("Clearing cache for new Blitzdle version");
+            for (let cId of cacheObjects) {
+                await caches.delete(cId);
+            }
+            if (swRegistration) {
+                await swRegistration.unregister()
+            }
+            window.location.reload();
+            return;
+        } else {
+            displayChangelog = lastVersionSeen.replaceAll(/[a-z]/g, "") != queryVars["v"].replaceAll(/[a-z]/g, "");
+            window.localStorage.setItem("lastVersionSeen", queryVars["v"]);
+        }
+    }
     let gameState = window.localStorage.getItem("gameState");
     if (gameState) {
         let parsedData = JSON.parse(gameState);
@@ -82,14 +101,11 @@ async function init() {
 
 function openApp() {
     generateMainPage();
-    let lastVersionSeen = window.localStorage.getItem("lastVersionSeen");
-    if (!lastVersionSeen || (lastVersionSeen && lastVersionSeen != queryVars["v"].replaceAll(/[a-z]/g, ""))) {
+    if (displayChangelog) {
         try {
             openChangelogDialog();
         } catch (e) {
             console.error(e);
-        } finally {
-            window.localStorage.setItem("lastVersionSeen", queryVars["v"].replaceAll(/[a-z]/g, ""));
         }
     }
 }
