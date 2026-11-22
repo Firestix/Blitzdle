@@ -127,10 +127,11 @@ function generateMainPage() {
     mainDiv.createChildNode("div",{class:"mainMenuContainer"},(div)=>{
         //div.createChildNode("h1","Blitzdle");
         div.createChildNode("div",{class:"title"},(div)=>{
-            createTitle(div);
-            div.createChildNode("br")
-            div.createChildNode("div",{class:"version"},` v${queryVars["v"]}`,(div)=>{
-                div.addEventListener("click",()=>{openChangelogDialog()})
+            createTitle(div).then(()=>{
+                div.createChildNode("br")
+                div.createChildNode("div",{class:"version"},` v${queryVars["v"]}`,(div)=>{
+                    div.addEventListener("click",()=>{openChangelogDialog()})
+                });
             });
         });
         div.createChildNode("div",(div)=>{
