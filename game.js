@@ -4,9 +4,10 @@ import { appSettings } from "./modules/AppSettings.js";
 
 setDisplayMode(appSettings.settings.displayMode)
 
+/** @type {ServiceWorkerRegistration|undefined} */
 let swRegistration = undefined
 if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register(`./sw.js?v=${queryVars["v"]}${pageParams.get("rmsw") !== null || pageParams.get("vscode-livepreview") ? "&rmsw" : ""}`,{scope:"/Blitzdle/"}).then((reg)=>{
+    navigator.serviceWorker.register(`./sw.js?v=${queryVars["v"]}${pageParams.get("rmsw") !== null || pageParams.get("vscode-livepreview") ? "&rmsw" : ""}`).then((reg)=>{
         swRegistration = reg;
         init();
     },(err)=>{
