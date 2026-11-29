@@ -20,14 +20,13 @@ const precacheResources = [
     "icon512.png",
     "dialogs/credits.md",
     "dialogs/how_to_play.md",
-    "wordleblitz.txt",
+    "wordlists/wordleblitz.txt",
     "wordlists/wordle.txt",
     "wordlists/wordlecommon.txt",
     "wordlists/CSW2104common.txt",
     "wordlists/CSW2104final.txt",
     "wordlists/CSW2106common.txt",
-    "wordlists/CSW2106final.txt",
-    "quickElement.js",
+    "wordlists/CSW2106final.txt"
 ].map(v=>baseURL+v);
 
 const allowedOrigins = [
