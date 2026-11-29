@@ -20,7 +20,7 @@ if ("serviceWorker" in navigator) {
 
 import { marked } from "https://cdn.jsdelivr.net/npm/marked/lib/marked.esm.js";
 
-import "./quickElement.js";
+import "./modules/quickElement.js";
 import { DialogBox } from "./modules/dialogBox.js";
 import { MultiWordGame } from "./modules/MultiWordGame.js";
 import { isMobile } from "./modules/MobileRegex.js";
