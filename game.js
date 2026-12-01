@@ -1,3 +1,5 @@
+!IS_PRODUCTION && new EventSource('/esbuild').addEventListener("change",()=>location.reload());
+
 import { queryVars } from "./modules/QueryVars.js";
 import { pageParams } from "./modules/PageParams.js";
 import { appSettings } from "./modules/AppSettings.js";
