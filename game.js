@@ -229,7 +229,7 @@ async function setDailyDifficulty(div,difficulty) {
     if (finishedGame) {
         let replayData = await ReplayMap.fromEncodedData(encodeBase64FromUrl(finishedGame.state));
         let gameState = await MultiWordGame.fromReplayMap(div,replayData,true);
-        finishedDailyGameDialog(gameState,difficulty);
+        finishedDailyGameDialog(gameState,finishedGame.expire);
         return finishedGame;
     } else {
         div.innerHTML = "";
@@ -765,12 +765,29 @@ function createStatBlock(div,gameState){
     });
 }
 
-function finishedDailyGameDialog(gameState) {
-    let hard = gameState.isHard ? "🔶" : gameState.isEasy ? "🟢" : "🟦";
+function dailyGameTimer(div,expire) {
+    let timeLeft = expire-Date.now();
+    div.innerHTML = "";
+    div.createChildNode("span",MultiWordGame.formatTime(timeLeft,false));
+}
 
+function startNewGameTimer(div,expire) {
+    return setInterval(()=>{
+        dailyGameTimer(div,expire);
+    },250)
+}
+
+function finishedDailyGameDialog(gameState,expire) {
+    let hard = gameState.isHard ? "🔶" : gameState.isEasy ? "🟢" : "🟦";
+    let timer;
     dialog = new DialogBox({body:(div)=>{
         div.createChildNode("h2",`${hard}📆 Game Finished`);
-        div.createChildNode("p","Come back tomorrow for a new daily game.")
+        div.createChildNode("p",(p)=>{
+            p.createChildNode("span","You can play a new game in ")
+            p.createChildNode("span",(span)=>{
+                timer = startNewGameTimer(span,expire);
+            })
+        })
         div.createChildNode("p",`Game Started: ${new Date(gameState.startTime).toLocaleString("en-US")}`)
         div.createChildNode("div",{class:"statusContainer"},(div)=>{
             createStatBlock(div,gameState)
@@ -789,6 +806,7 @@ function finishedDailyGameDialog(gameState) {
         div.createChildNode("button",{class:"smallButton"},"Menu",(button)=>{
             button.addEventListener("click",(e)=>{
                 generateMainPage();
+                if (timer) clearInterval(timer);
                 dialog.close(e);
             })
         });
