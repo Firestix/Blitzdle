@@ -86,8 +86,8 @@ export class MultiWordGame extends EventTarget {
         this.replayReader.onloadend = (e) => this.replayReaderHandler(e, "gameState");
         this.container = elem;
         this.expire = new Date();
-        this.expire.setDate(this.expire.getDate() + 1);
-        this.expire.setHours(0, 0, 0, 0);
+        this.expire.setUTCDate(this.expire.getUTCDate() + 1);
+        this.expire.setUTCHours(0, 0, 0, 0);
         if (gameSettings.startOnCreation) {
             this.start();
         }

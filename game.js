@@ -706,7 +706,7 @@ function numWordsTransformFunc(x) {
  */
 function generateDailySeed(hardMode,easyMode) {
     let today = new Date();
-    return (hardMode ? "1" : easyMode ? "2" : "") + today.getFullYear().toString() + (today.getMonth()+1).toString().padStart(2,"0") + today.getDate().toString().padStart(2,"0");
+    return (hardMode ? "1" : easyMode ? "2" : "") + today.getUTCFullYear().toString() + (today.getUTCMonth()+1).toString().padStart(2,"0") + today.getUTCDate().toString().padStart(2,"0");
 }
 
 /**
