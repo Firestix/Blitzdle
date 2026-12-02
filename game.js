@@ -665,7 +665,7 @@ function startGame(daily,hardMode=false,custom=false,seed = false,num = false,wo
             wLen = 5;
         } else {
             let wlRng = rng();
-            wLen = wlRng <= 0.1 ? 4 : (wlRng >= 0.9 ? 6 : 5);
+            wLen = wlRng <= 0.05 ? 4 : (wlRng >= 0.95 ? 6 : 5);
         }
     }
     let settings = {
