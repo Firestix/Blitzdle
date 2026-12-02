@@ -36,6 +36,10 @@ const allowedOrigins = [
     "https://cdn.jsdelivr.net"
 ];
 
+const networkOnlyResources = [
+    "esbuild"
+].map(v=>baseURL+v);
+
 const cache = self.caches.open(queryVars["v"]);
 
 async function cacheFirst(req) {
@@ -73,6 +77,15 @@ async function networkFirst(req) {
     }
 }
 
+async function networkOnly(req) {
+    try {
+        return await fetch(req);
+    } catch (e) {
+        console.error(e);
+        return Response.error()
+    }
+}
+
 async function precache() {
     const c = await cache;
     return c.addAll(precacheResources);
@@ -84,10 +97,10 @@ self.addEventListener("fetch",(e)=>{
     } else {
         const url = new URL(e.request.url);
         if (url.origin === location.origin) {
-            if (url.pathname == baseURL || url.pathname == baseURL+"index.html" || url.pathname == baseURL+"game.js") {
-                e.respondWith(networkFirst(e.request))
-            } else if (precacheResources.includes(url.pathname)) {
+            if (precacheResources.includes(url.pathname)) {
                 e.respondWith(cacheFirst(e.request))
+            } else if (networkOnlyResources.includes(url.pathname)) {
+                e.respondWith(networkOnly(e.request))
             } else {
                 e.respondWith(cacheFirstWithRefresh(e.request))
             }
