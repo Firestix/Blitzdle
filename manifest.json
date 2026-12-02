@@ -45,27 +45,27 @@
       {
         "name": "1. Easy Daily (🟢📆)",
         "short_name": "🟢📆",
-        "url": "/Blitzdle/?dg=easy"
+        "url": "./?dg=easy"
       },
       {
         "name": "2. Normal Daily  (🟦📆)",
         "short_name": "🟦📆",
-        "url": "/Blitzdle/?dg=normal"
+        "url": "./?dg=normal"
       },
       {
         "name": "3. Expert Daily (🔶📆)",
         "short_name": "🔶📆",
-        "url": "/Blitzdle/?dg=expert"
+        "url": "./?dg=expert"
       },
       {
         "name": "4. Normal Random (🟦🎲)",
         "short_name": "🟦🎲",
-        "url": "/Blitzdle/?qg=normal"
+        "url": "./?qg=normal"
       },
       {
         "name": "5. Expert Random (🔶🎲)",
         "short_name": "🔶🎲",
-        "url": "/Blitzdle/?qg=expert"
+        "url": "./?qg=expert"
       }
     ],
     "orientation":"portrait-primary",
