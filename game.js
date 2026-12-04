@@ -106,7 +106,7 @@ function generateMainPage() {
         div.createChildNode("div",{class:"title"},(div)=>{
             createTitle(div).then(()=>{
                 div.createChildNode("br")
-                div.createChildNode("div",{class:"version"},` ${gameVersion}`,(div)=>{
+                div.createChildNode("div",{class:"version"},gameVersion,(div)=>{
                     div.addEventListener("click",()=>{openChangelogDialog()})
                 });
             });
