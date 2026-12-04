@@ -26,7 +26,6 @@ let wordLists;
 let mainDiv = document.getElementById("game");
 
 export async function init() {
-    const lastVersionSeen = window.localStorage.getItem("lastVersionSeen");
     let gameState = window.localStorage.getItem("gameState");
     if (gameState) {
         let parsedData = JSON.parse(gameState);
