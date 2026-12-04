@@ -1,24 +1,13 @@
 !IS_PRODUCTION && new EventSource('/esbuild').addEventListener("change",()=>location.reload());
 
+let gameVersion = "v0.4.3";
+
 import { queryVars } from "./modules/QueryVars.js";
 import { pageParams } from "./modules/PageParams.js";
 import { appSettings } from "./modules/AppSettings.js";
 
 setDisplayMode(appSettings.settings.displayMode)
 
-/** @type {ServiceWorkerRegistration|undefined} */
-let swRegistration = undefined
-if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register(`./sw.js?v=${queryVars["v"]}${pageParams.get("rmsw") !== null || pageParams.get("vscode-livepreview") ? "&rmsw" : ""}`).then((reg)=>{
-        swRegistration = reg;
-        init();
-    },(err)=>{
-        console.error(err);
-        init();
-    })
-} else {
-    init();
-}
 
 import { marked } from "https://cdn.jsdelivr.net/npm/marked/lib/marked.esm.js";
 
@@ -36,27 +25,9 @@ let dialog;
 /** @type {GameWordLists} */
 let wordLists;
 let mainDiv = document.getElementById("game");
-let displayChangelog = false;
 
-async function init() {
+export async function init() {
     const lastVersionSeen = window.localStorage.getItem("lastVersionSeen");
-    if (lastVersionSeen && lastVersionSeen != queryVars["v"]) {
-        const cacheObjects = await caches.keys();
-        if (cacheObjects.includes(lastVersionSeen)) {
-            console.log("Clearing cache for new Blitzdle version");
-            for (let cId of cacheObjects) {
-                await caches.delete(cId);
-            }
-            if (swRegistration) {
-                await swRegistration.unregister()
-            }
-            window.location.reload();
-            return;
-        } else {
-            displayChangelog = lastVersionSeen.replaceAll(/[a-z]/g, "") != queryVars["v"].replaceAll(/[a-z]/g, "");
-            window.localStorage.setItem("lastVersionSeen", queryVars["v"]);
-        }
-    }
     let gameState = window.localStorage.getItem("gameState");
     if (gameState) {
         let parsedData = JSON.parse(gameState);
@@ -102,9 +73,13 @@ async function init() {
     }
 }
 
+init();
+
 function openApp() {
     generateMainPage();
-    if (displayChangelog) {
+    const lastVersionSeen = window.localStorage.getItem("lastVersionSeen");
+    if (lastVersionSeen && lastVersionSeen != gameVersion) {
+        window.localStorage.setItem("lastVersionSeen", gameVersion);
         try {
             openChangelogDialog();
         } catch (e) {
@@ -131,7 +106,7 @@ function generateMainPage() {
         div.createChildNode("div",{class:"title"},(div)=>{
             createTitle(div).then(()=>{
                 div.createChildNode("br")
-                div.createChildNode("div",{class:"version"},` v${queryVars["v"]}`,(div)=>{
+                div.createChildNode("div",{class:"version"},` ${gameVersion}`,(div)=>{
                     div.addEventListener("click",()=>{openChangelogDialog()})
                 });
             });
@@ -601,6 +576,7 @@ async function openSettingsDialog() {
                     for (let cId of cacheObjects) {
                         await caches.delete(cId);
                     }
+                    let swRegistration = await navigator.serviceWorker.getRegistration("./sw.js");
                     if (swRegistration) {
                         await swRegistration.unregister()
                     }
@@ -887,5 +863,5 @@ function downloadFile(filename,data) {
 }
 
 function openChangelogDialog() {
-    openStaticDialog(`changelog_${queryVars["v"].replaceAll(/[a-z]/g,"")}`);
+    openStaticDialog(`changelog_${gameVersion.replaceAll(/[a-z]/g,"")}`);
 }

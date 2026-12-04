@@ -1,19 +1,12 @@
-let queryData = [...location.search.matchAll(/[\?&]*([^=&]+)(?:=([^&=]+)|)/g)]
-const queryVars = {};
-for (let q of queryData) {
-    queryVars[q[1]] = q[2];
-}
+let swVersion = "v0.4.3";
 
 let networkFirstMode = false;
-
-if (queryVars.hasOwnProperty("rmsw")) {
-    networkFirstMode = true;
-    console.info("Service Worker operating in network first mode.")
-}
 
 let baseURL = location.pathname.split("sw.js")[0];
 
 const precacheResources = [
+    "app.js",
+    "game.js",
     "favicon.ico",
     "icon.svg",
     "icon192.png",
@@ -40,9 +33,10 @@ const networkOnlyResources = [
     "esbuild"
 ].map(v=>baseURL+v);
 
-const cache = self.caches.open(queryVars["v"]);
+const cache = self.caches.open(swVersion);
 
 async function cacheFirst(req) {
+    console.log("cache first: ", req.url)
     const c = await cache;
     const cacheRes = await c.match(req);
     if (cacheRes) return cacheRes;
@@ -57,6 +51,7 @@ async function cacheFirst(req) {
 }
 
 async function cacheFirstWithRefresh(req) {
+    console.log("cache first with refresh: ", req.url)
     const c = await cache;
     const fetchRes = fetch(req).then(async networkRes=>{
         if (networkRes.ok) c.put(req,networkRes.clone())
@@ -66,6 +61,7 @@ async function cacheFirstWithRefresh(req) {
 }
 
 async function networkFirst(req) {
+    console.log("network first: ", req.url)
     const c = await cache;
     try {
         const networkRes = await fetch(req);
@@ -78,6 +74,7 @@ async function networkFirst(req) {
 }
 
 async function networkOnly(req) {
+    console.log("network only: ", req.url)
     try {
         return await fetch(req);
     } catch (e) {
@@ -111,5 +108,12 @@ self.addEventListener("fetch",(e)=>{
 })
 
 self.addEventListener("install",(e)=>{
+    console.log(`service worker ${swVersion} installing`)
+    self.skipWaiting()
     e.waitUntil(precache())
+})
+
+self.addEventListener("activate",(e)=>{
+    console.log(`service worker ${swVersion} activated`)
+    e.waitUntil(clients.claim())
 })
