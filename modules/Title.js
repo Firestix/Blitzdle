@@ -7,6 +7,7 @@ const wordlist = WordList.fromURL("./wordlists/wordleblitz.txt");
 
 export async function createTitle(elem) {
     const word = (await wordlist).randomize(1,seed)[0];
+    console.log(`word of the day: ${word}`);
     const guessData = new GuessData(word,"BLITZ");
     elem.appendChild(guessData.buildElement())
     elem.createChildNode("div",{class:"dle"},"DLE");

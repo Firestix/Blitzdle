@@ -34,6 +34,7 @@ export class Toaster extends EventTarget{
      */
     push(type,message) {
         if (appSettings.settings.enableToast) {
+            console.log("pushing toast: ",type,message)
             this.messages.push({type,message});
             if (!this.active) {
                 this.active = true;

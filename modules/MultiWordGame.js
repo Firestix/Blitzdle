@@ -145,6 +145,7 @@ export class MultiWordGame extends EventTarget {
         }
     }
     async guess() {
+        console.log(`guessing with currentGuess: ${this.currentGuess}`);
         let guessedAlready = this.guesses.includes(this.currentGuess);
         let wl = wordLists.completeWordList[this.wordLength];
         let inWordList = (wl).includes(this.currentGuess)

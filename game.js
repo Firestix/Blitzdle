@@ -28,6 +28,7 @@ let mainDiv = document.getElementById("game");
 export async function init() {
     let gameState = window.localStorage.getItem("gameState");
     if (gameState) {
+        console.log("gameState found, loading from localStorage");
         let parsedData = JSON.parse(gameState);
         if (parsedData.expire > Date.now()) {
             let replayData = await ReplayMap.fromEncodedData(encodeBase64FromUrl(parsedData.state));
@@ -40,6 +41,7 @@ export async function init() {
             generateMainPage();
         }
     } else if (pageParams.get("dg")) {
+        console.log("daily game shortcut load");
         let diff = pageParams.get("dg");
         if (diff == "easy" || diff == "normal" || diff == "expert") {
             if (setDailyDifficulty(mainDiv,diff)) {
@@ -49,6 +51,7 @@ export async function init() {
             openApp();
         }
     } else if (pageParams.get("qg")) {
+        console.log("random game shortcut load");
         switch (pageParams.get("qg")) {
             case "normal":
                 startGame(false);
@@ -60,6 +63,7 @@ export async function init() {
                 openApp();
         }
     } else if (pageParams.get("cg")) {
+        console.log("custom game shortcut load");
         try {
             await startCustomGame(pageParams.get("cg"))
         } catch (e) {
@@ -77,6 +81,7 @@ function openApp() {
     generateMainPage();
     const lastVersionSeen = window.localStorage.getItem("lastVersionSeen");
     if (lastVersionSeen && lastVersionSeen != gameVersion) {
+        console.log("new version detected, displaying change log");
         window.localStorage.setItem("lastVersionSeen", gameVersion);
         try {
             openChangelogDialog();
@@ -98,6 +103,7 @@ function encodeBase64FromUrl(str) {
 }
 
 function generateMainPage() {
+    console.log("generating main page");
     mainDiv.innerHTML = "";
     mainDiv.createChildNode("div",{class:"mainMenuContainer"},(div)=>{
         //div.createChildNode("h1","Blitzdle");
@@ -221,8 +227,10 @@ async function setDailyDifficulty(div,difficulty) {
 function checkForFinishedGame(type) {
     let savedGame = localStorage.getItem(type);
     if (savedGame) {
+        console.log(`found finished game for difficulty ${type}`);
         savedGame = JSON.parse(savedGame);
         if (savedGame.expire < Date.now()) {
+            console.log(`finished game expired, removing`);
             localStorage.removeItem(type);
             savedGame = false;
         }
@@ -620,6 +628,14 @@ function replayDialog() {
  * @param {boolean} num 
  */
 function startGame(daily,hardMode=false,custom=false,seed = false,num = false,wordlength=undefined,wordRng=undefined) {
+    console.log("starting game with settings:");
+    console.log("- daily:", daily);
+    console.log("- hardMode:", hardMode);
+    console.log("- custom:", custom);
+    console.log("- seed:", seed);
+    console.log("- num:", num);
+    console.log("- wordlength:", wordlength);
+    console.log("- wordRng:", wordRng);
     let gameSeed;
     let numWords = num;
     let easyMode = numWords==1&&!hardMode

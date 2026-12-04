@@ -48,6 +48,7 @@ export class WordGame {
     guess(word) {
         if (word == this.#answer) {
             this.solved = true;
+            console.log(`word ${this.index} solved`);
             this.toaster.push("green",`Word ${this.index+1} solved: ${this.#answer}`);
         }
         let guessdata = this.appendGuess(word);

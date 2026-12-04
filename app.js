@@ -3,10 +3,8 @@ import { pageParams } from "./modules/PageParams.js";
 async function registerServiceWorker() {
     if ("serviceWorker" in navigator) {
         let rmswIsSet = pageParams.get("rmsw") !== null;
-        console.log(rmswIsSet)
         try {
             let reg = await navigator.serviceWorker.getRegistration(`./sw.js`);
-            console.log(reg);
             if (rmswIsSet) {
                 if (reg) {
                     await reg.unregister()
@@ -19,11 +17,12 @@ async function registerServiceWorker() {
             openApp();
         } catch (err) {
             console.error(err);
-            console.log("starting app without service worker")
+            console.log("starting app without service worker");
             openApp();
         }
     } else {
-        console.log("starting app without service worker")
+        console.log("service worker not supported");
+        console.log("starting app without service worker");
         openApp();
     }
 }
@@ -31,6 +30,7 @@ async function registerServiceWorker() {
 registerServiceWorker();
 
 async function openApp() {
+    console.log("launching app")
     let gamestr = "./game.js";
     import(gamestr);
 }

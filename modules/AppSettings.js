@@ -13,6 +13,7 @@ class AppSettings {
         this.store();
     }
     store() {
+        console.log("storing app settings:",this.settings);
         window.localStorage.setItem("settings",JSON.stringify(this.settings));
     }
     /**
