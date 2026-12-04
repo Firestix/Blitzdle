@@ -225,7 +225,7 @@ function checkForFinishedGame(type) {
     if (savedGame) {
         savedGame = JSON.parse(savedGame);
         if (savedGame.expire < Date.now()) {
-            localStorage.removeItem("normal");
+            localStorage.removeItem(type);
             savedGame = false;
         }
     }
