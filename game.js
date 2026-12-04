@@ -2,7 +2,6 @@
 
 let gameVersion = "v0.4.3";
 
-import { queryVars } from "./modules/QueryVars.js";
 import { pageParams } from "./modules/PageParams.js";
 import { appSettings } from "./modules/AppSettings.js";
 
