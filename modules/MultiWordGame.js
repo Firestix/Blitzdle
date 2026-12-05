@@ -87,7 +87,7 @@ export class MultiWordGame extends EventTarget {
         this.container = elem;
         this.expire = new Date();
         this.expire.setUTCDate(this.expire.getUTCDate() + 1);
-        this.expire.setUTCHours(0, 0, 0, 0);
+        this.expire.setUTCHours(2, 0, 0, 0);
         if (gameSettings.startOnCreation) {
             this.start();
         }
