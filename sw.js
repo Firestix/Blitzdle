@@ -1,4 +1,4 @@
-let swVersion = "v0.4.3";
+let swVersion = "v0.4.3a";
 
 let networkFirstMode = false;
 
