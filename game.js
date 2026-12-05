@@ -582,9 +582,11 @@ async function openSettingsDialog() {
                     for (let cId of cacheObjects) {
                         await caches.delete(cId);
                     }
-                    let swRegistration = await navigator.serviceWorker.getRegistration("./sw.js");
-                    if (swRegistration) {
-                        await swRegistration.unregister()
+                    if (pageParams.get("rmsw") !== null) {
+                        let swRegistration = await navigator.serviceWorker.getRegistration("./sw.js");
+                        if (swRegistration) {
+                            await swRegistration.unregister()
+                        }
                     }
                     window.location.reload();
                 }
