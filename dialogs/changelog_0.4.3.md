@@ -1,3 +1,5 @@
+**v0.4.3a:** Fixed that finished daily games would lock players out of the next day's game when started around 2 hours before the new daily game time.
+
 ## v0.4.3
 ### 10/27/2026
 #### New Daily Game Schedule
