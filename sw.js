@@ -88,6 +88,19 @@ async function precache() {
     return c.addAll(precacheResources);
 }
 
+async function removeCache(key) {
+    await self.caches.delete(key);
+    console.log(`removed cache ${key}`);
+}
+
+async function removeOldCaches() {
+    const keys = await self.caches.keys();
+    console.log(keys)
+    const toDelete = keys.filter(key=>key !== swVersion);
+    console.log(`removing ${toDelete.length} cache(s)`)
+    await Promise.all(toDelete.map(removeCache))
+}
+
 self.addEventListener("fetch",(e)=>{
     if (networkFirstMode) {
         e.respondWith(networkFirst(e.request))
@@ -115,5 +128,5 @@ self.addEventListener("install",(e)=>{
 
 self.addEventListener("activate",(e)=>{
     console.log(`service worker ${swVersion} activated`)
-    e.waitUntil(clients.claim())
+    e.waitUntil(Promise.all([clients.claim(),removeOldCaches()]))
 })
