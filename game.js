@@ -474,30 +474,9 @@ async function createCustomGameDialog() {
                 wl.splice(wordIndex,1);
                 wordIndexes.push(wordIndex);
             }
-            let str = await encodeCustomGameString(hardMode, numWords, wordLength, wordIndexes);
+            let str = await MultiWordGame.encodeCustomGameString(hardMode, numWords, wordLength, wordIndexes);
             customGameDialog(e,str);
         }
-    })
-}
-
-async function encodeCustomGameString(hardMode, numWords, wordLength, wordIndexes,) {
-    return new Promise((res,rej)=>{
-        let settingBit = BitArray.from([false, hardMode, true, false]);
-        let buffer = new ArrayBuffer(4 + (2 * numWords));
-        let settingsView = new DataView(buffer, 0, 4);
-        settingsView.setUint8(0, 3);
-        settingsView.setUint8(1, settingBit);
-        settingsView.setUint8(2, numWords);
-        settingsView.setUint8(3, wordLength);
-        let rngView = new Uint16Array(buffer, 4);
-        for (let x = 0; x < rngView.length; x++) {
-            rngView[x] = wordIndexes[x];
-        }
-        let reader = new FileReader();
-        reader.readAsDataURL(new Blob(["blitzdle",buffer], { type: "application/octet-stream" }));
-        reader.onloadend = (e)=>{
-            res(e.target.result.replace(/data:\S+\/\S+;base64,/, "").replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_"));
-        };
     })
 }
 
@@ -828,7 +807,7 @@ async function shareClipboard(gameState) {
     let daily = `${platform}${hard}${gameState.isDaily ? "📆:" + startDate.getFullYear() + "-" + (startDate.getMonth()+1) + "-" + startDate.getDate() : gameState.isCustom ? "🔧" : "🎲"}`;
     let seedDetails;
     if (gameState.isCustom) {
-        seedDetails = await encodeCustomGameString(gameState.isHard, gameState.numWords, gameState.wordLength, gameState.replay.wordRng);
+        seedDetails = await MultiWordGame.encodeCustomGameString(gameState.isHard, gameState.numWords, gameState.wordLength, gameState.replay.wordRng);
     }
     let seeds = seedDetails ? `\n🌱:${seedDetails}` : "";
     let newClip = `Blitzdle ${daily}

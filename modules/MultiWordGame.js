@@ -3,6 +3,7 @@ import { WordGame } from "./WordGame.js";
 import { ReplayMap } from "./Replay.js";
 import { Toaster } from "./Toaster.js";
 import { appSettings } from "./AppSettings.js";
+import { BitArray } from "./BitArray.js";
 
 const wordLists = new GameWordLists();
 
@@ -478,6 +479,34 @@ export class MultiWordGame extends EventTarget {
         let millis = useMills ? "." + mills.toString().slice(-3).slice(0, 2).padStart(2,"0") : "";
         let str = `${mills >= (1000 * 60 * 60) ? hours.toString().padStart(2, "0") + ":" : ""}${mills >= (1000 * 60) ? minutes.toString().padStart(2, "0") + ":" : ""}${seconds.toString().padStart(2, "0")}${millis}`;
         return str;
+    }
+    /**
+     * 
+     * @param {boolean} hardMode 
+     * @param {number} numWords 
+     * @param {number} wordLength 
+     * @param {number[]} wordIndexes 
+     * @returns 
+     */
+    static async encodeCustomGameString(hardMode, numWords, wordLength, wordIndexes) {
+        return new Promise((res,rej)=>{
+            let settingBit = BitArray.from([false, hardMode, true, false]);
+            let buffer = new ArrayBuffer(4 + (2 * numWords));
+            let settingsView = new DataView(buffer, 0, 4);
+            settingsView.setUint8(0, 3);
+            settingsView.setUint8(1, settingBit);
+            settingsView.setUint8(2, numWords);
+            settingsView.setUint8(3, wordLength);
+            let rngView = new Uint16Array(buffer, 4);
+            for (let x = 0; x < rngView.length; x++) {
+                rngView[x] = wordIndexes[x];
+            }
+            let reader = new FileReader();
+            reader.readAsDataURL(new Blob(["blitzdle",buffer], { type: "application/octet-stream" }));
+            reader.onloadend = (e)=>{
+                res(e.target.result.replace(/data:\S+\/\S+;base64,/, "").replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_"));
+            };
+        })
     }
 }
 
