@@ -238,11 +238,22 @@ function checkForFinishedGame(type) {
     return savedGame;
 }
 
+function formatCustomGameStringFromPaste(textarea) {
+    let parsedStr = textarea.value.split(" ").filter(v=>v.startsWith("YmxpdHpkbG"));
+    if (parsedStr.length > 0) textarea.value = parsedStr[0];
+}
+
 function customGameDialog(event,gameCode=false) {
     dialog = new DialogBox({body:(div)=>{
         div.createChildNode("h2","Custom Game");
         let textArea = document.quickElement("textarea",{id:"customGameStr",autocomplete:"off", autocorrect:"off", autocapitalize:"off", spellcheck:"false", placeholder:"🌱 Paste your custom game string here (YmxpdHpkbGUDB....)"},(textarea)=>{
             if (gameCode) textarea.value = gameCode;
+            textarea.addEventListener("input",(e)=>{
+                console.log(e);
+                if (e.inputType == "insertFromPaste") {
+                    formatCustomGameStringFromPaste(textarea);
+                }
+            })
         });
         div.createChildNode("div",(div)=>{
             div.appendChild(textArea)
@@ -265,13 +276,13 @@ function customGameDialog(event,gameCode=false) {
                             if (result.state == "granted" || result.state == "prompt") {
                                 navigator.clipboard.readText().then((result)=>{
                                     textArea.value = result;
-                                    alert("Pasted contents of clipboard.")
+                                    formatCustomGameStringFromPaste(textArea);
                                 });
                             }
                         },()=>{
                             textArea.select();
                             document.execCommand("paste");
-                            alert("Pasted contents of clipboard.")
+                            formatCustomGameStringFromPaste(textArea);
                         })
                     })
                 });
