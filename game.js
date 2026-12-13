@@ -688,8 +688,12 @@ function numWordsTransformFunc(x) {
  */
 function generateDailySeed(hardMode,easyMode) {
     let today = new Date();
+    console.log("Time for seed:",today.toUTCString())
     today.setUTCHours(today.getUTCHours()-2);
-    return (hardMode ? "1" : easyMode ? "2" : "") + today.getUTCFullYear().toString() + (today.getUTCMonth()+1).toString().padStart(2,"0") + today.getUTCDate().toString().padStart(2,"0");
+    today.setUTCHours(2,0,0,0,0);
+    const seed = (hardMode ? "1" : easyMode ? "2" : "") + today.getUTCFullYear().toString() + (today.getUTCMonth()+1).toString().padStart(2,"0") + today.getUTCDate().toString().padStart(2,"0");
+    console.log("Daily Seed:",seed)
+    return seed;
 }
 
 /**
