@@ -65,7 +65,9 @@ export async function init() {
     } else if (pageParams.get("cg")) {
         console.log("custom game shortcut load");
         try {
-            await startCustomGame(pageParams.get("cg"))
+            if (await startCustomGame(mainDiv,pageParams.get("cg"))) {
+                openApp();
+            }
         } catch (e) {
             console.error(e);
             openApp();
@@ -229,7 +231,7 @@ function checkForFinishedGame(type) {
     if (savedGame) {
         console.log(`found finished game for difficulty ${type}`);
         savedGame = JSON.parse(savedGame);
-        if (savedGame.expire < Date.now()) {
+        if (!isNaN(savedGame.expire) & savedGame.expire < Date.now()) {
             console.log(`finished game expired, removing`);
             localStorage.removeItem(type);
             savedGame = false;
@@ -310,18 +312,30 @@ function customGameDialog(event,gameCode=false) {
     dialog.addEventListener("close",async (e)=>{
         if (e.detail.usingEvent.target.innerText == "Play") {
             try {
-                await startCustomGame(dialog.body.querySelector("#customGameStr").value);
+                await startCustomGame(mainDiv,dialog.body.querySelector("#customGameStr").value);
             } catch (e) {
+                console.error(e);
                 alert(`Error parsing settings string: ${e}`);
             }
         }
     })
 }
 
-async function startCustomGame(customGameString) {
-    let settings = await decodeCustomGameString(customGameString);
-    if (settings.length > 0) startGame(...settings); 
-    return;
+async function startCustomGame(div,customGameString) {
+    console.log("Custom Game: ", customGameString)
+    let finishedGame = checkForFinishedGame(customGameString);
+    console.log(finishedGame)
+    if (finishedGame) {
+        let replayData = await ReplayMap.fromEncodedData(encodeBase64FromUrl(finishedGame.state));
+        let gameState = await MultiWordGame.fromReplayMap(div,replayData,true);
+        finishedCustomGameDialog(gameState,customGameString);
+        return finishedGame;
+    } else {
+        div.innerHTML = "";
+        let settings = await decodeCustomGameString(customGameString);
+        if (settings.length > 0) startGame(...settings); 
+        return false;
+    }
 }
 
 async function decodeCustomGameString(str) {
@@ -782,6 +796,47 @@ function finishedDailyGameDialog(gameState,expire) {
             createStatBlock(div,gameState)
         });
     },buttons:(div)=>{
+        div.createChildNode("button",{class:"smallButton"},"Share",(button)=>{
+            button.addEventListener("click",()=>{
+                shareClipboard(gameState);
+            })
+        });
+        div.createChildNode("button",{class:"smallButton"},"Save Replay",(button)=>{
+            button.addEventListener("click",(e)=>{
+                downloadReplay(gameState);
+            })
+        });
+        div.createChildNode("button",{class:"smallButton"},"Menu",(button)=>{
+            button.addEventListener("click",(e)=>{
+                generateMainPage();
+                if (timer) clearInterval(timer);
+                dialog.close(e);
+            })
+        });
+    },modal:true,openOnCreation:true});
+    return dialog;
+}
+
+function finishedCustomGameDialog(gameState,id) {
+    let hard = gameState.isHard ? "🔶" : gameState.isEasy ? "🟢" : "🟦";
+    let timer;
+    dialog = new DialogBox({body:(div)=>{
+        div.createChildNode("h2",`${hard}🌱 Game Finished`);
+        div.createChildNode("p",`Custom Game: ${id}`)
+        div.createChildNode("p",`Game Started: ${new Date(gameState.startTime).toLocaleString("en-US")}`)
+        div.createChildNode("div",{class:"statusContainer"},(div)=>{
+            createStatBlock(div,gameState)
+        });
+    },buttons:(div)=>{
+        div.createChildNode("button",{class:"smallButton"},"Play Again",(button)=>{
+            button.addEventListener("click",(e)=>{
+                if (confirm("This will remove your saved data for this custom game. Are you sure you want to play this again?")) {
+                    localStorage.removeItem(id);
+                    dialog.close(e);
+                    startCustomGame(mainDiv,id);
+                }
+            })
+        });
         div.createChildNode("button",{class:"smallButton"},"Share",(button)=>{
             button.addEventListener("click",()=>{
                 shareClipboard(gameState);
