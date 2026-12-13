@@ -173,7 +173,7 @@ export class MultiWordGame extends EventTarget {
                     if (this.isDaily || this.isCustom) {
                         let dailyReader = new FileReader();
                         dailyReader.readAsDataURL(new Blob([this.replay.encode()], { type: "application/octet-stream" }));
-                        dailyReader.onloadend = (e) => this.replayReaderHandler(e, this.isCustom ? MultiWordGame.encodeCustomGameString(this.hardMode, this.numWords, this.wordLength, this.replay.wordRng) : this.isHard ? "expert" : this.isEasy ? "easy" : "normal");
+                        dailyReader.onloadend = async (e) => this.replayReaderHandler(e, this.isCustom ? await MultiWordGame.encodeCustomGameString(this.hardMode, this.numWords, this.wordLength, this.replay.wordRng) : this.isHard ? "expert" : this.isEasy ? "easy" : "normal");
                     }
                 }
                 this.dispatchEvent(new CustomEvent("finished", {detail:{gameState:this}}))
