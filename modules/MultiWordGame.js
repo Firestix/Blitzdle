@@ -169,10 +169,12 @@ export class MultiWordGame extends EventTarget {
             if (this.games.filter(g => g.solved).length == this.games.length) {
                 this.gameFinished = true;
                 localStorage.removeItem("gameState");
-                if (this.isDaily && !this.isReplay) {
-                    let dailyReader = new FileReader();
-                    dailyReader.readAsDataURL(new Blob([this.replay.encode()], { type: "application/octet-stream" }));
-                    dailyReader.onloadend = (e) => this.replayReaderHandler(e, this.isHard ? "expert" : this.isEasy ? "easy" : "normal");
+                if (!this.isReplay) {
+                    if (this.isDaily || this.isCustom) {
+                        let dailyReader = new FileReader();
+                        dailyReader.readAsDataURL(new Blob([this.replay.encode()], { type: "application/octet-stream" }));
+                        dailyReader.onloadend = (e) => this.replayReaderHandler(e, this.isCustom ? MultiWordGame.encodeCustomGameString(this.hardMode, this.numWords, this.wordLength, this.replay.wordRng) : this.isHard ? "expert" : this.isEasy ? "easy" : "normal");
+                    }
                 }
                 this.dispatchEvent(new CustomEvent("finished", {detail:{gameState:this}}))
             }
@@ -208,9 +210,9 @@ export class MultiWordGame extends EventTarget {
      */
     replayReaderHandler(e, key) {
         let gameStateObj = {
-            expire: this.expire.getTime(),
             state: e.target.result.replace(/data:\S+\/\S+;base64,/,"").replaceAll("=","").replaceAll("+","-").replaceAll("/","_")
         };
+        if (this.isDaily) gameStateObj.expire = this.expire.getTime();
         localStorage.setItem(key, JSON.stringify(gameStateObj));
     }
     /**
