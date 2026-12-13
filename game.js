@@ -805,10 +805,11 @@ function finishedDailyGameDialog(gameState,expire) {
 
 async function shareClipboard(gameState) {
     let startDate = new Date(gameState.replay.timestamp);
+    startDate.setUTCHours(startDate.getUTCHours()-2);
     let time = MultiWordGame.formatTime(gameState.replay.timeOfLastKeyPress());
     let hard = gameState.isHard ? "🔶" : gameState.isEasy ? "🟢" : "🟦";
     let platform = isMobile() ? "📱" : "💻";
-    let daily = `${platform}${hard}${gameState.isDaily ? "📆:" + startDate.getFullYear() + "-" + (startDate.getMonth()+1) + "-" + startDate.getDate() : gameState.isCustom ? "🔧" : "🎲"}`;
+    let daily = `${platform}${hard}${gameState.isDaily ? "📆:" + startDate.getUTCFullYear() + "-" + (startDate.getUTCMonth()+1) + "-" + startDate.getUTCDate() : gameState.isCustom ? "🔧" : "🎲"}`;
     let seedDetails;
     if (gameState.isCustom) {
         seedDetails = await MultiWordGame.encodeCustomGameString(gameState.isHard, gameState.numWords, gameState.wordLength, gameState.replay.wordRng);
