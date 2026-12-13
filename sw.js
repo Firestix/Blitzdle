@@ -1,4 +1,4 @@
-let swVersion = "v0.4.3a";
+let swVersion = IS_PRODUCTION ? "v0.4.3b" : "DEVELOPMENT BUILD";;
 
 let networkFirstMode = false;
 

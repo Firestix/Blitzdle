@@ -1,6 +1,6 @@
 !IS_PRODUCTION && new EventSource('/esbuild').addEventListener("change",()=>location.reload());
 
-let gameVersion = "v0.4.3a";
+let gameVersion = IS_PRODUCTION ? "v0.4.3b" : "DEVELOPMENT BUILD";
 
 import { pageParams } from "./modules/PageParams.js";
 import { appSettings } from "./modules/AppSettings.js";
