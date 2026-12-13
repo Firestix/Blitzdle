@@ -87,10 +87,12 @@ export class MultiWordGame extends EventTarget {
         this.replayReader.onloadend = (e) => this.replayReaderHandler(e, "gameState");
         this.container = elem;
         this.expire = new Date();
-        this.expire.setUTCHours(-2, 0, 0, 0);
-        this.expire.setUTCDate(this.expire.getUTCDate() + 1);
+        console.log("Time of creation:",this.expire.toLocaleString("en-US"))
+        this.expire.setUTCHours(this.expire.getUTCHours() - 2, 0, 0, 0);
+        if (this.isDaily) console.log("Daily Game:",`${this.expire.getUTCFullYear()}-${this.expire.getMonth()+1}-${this.expire.getUTCDate()}`)
         this.expire.setUTCHours(2, 0, 0, 0);
-        console.log("Expire Time:",this.expire,this.expire.toUTCString())
+        this.expire.setUTCHours(this.expire.getUTCHours() + 24);
+        console.log("Expire Time:",this.expire.toLocaleString("en-US"),this.expire.toUTCString())
         if (gameSettings.startOnCreation) {
             this.start();
         }
